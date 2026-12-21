@@ -1,30 +1,18 @@
-# Grounder or Not
+# Grounder — dependency parsing and policy rules
 
-A Python project for checking which claims in an AI answer a reference policy supports. The planned checker will compile a policy into reusable rules and return a verdict and evidence for each claim.
-
-## Current status
-
-The repository contains design proposals, three fictional policies and 17 labeled answers covering 23 claims. The checker and CLI are still to be implemented.
-
-## Run the fixture tests
-
-From the repository root with Python 3.11 or newer, run
+Use Python 3.11 or 3.12 in a virtual environment. Install once with
+`python -m pip install -r requirements.txt`. All checks then run locally.
 
 ```sh
-python3 -m unittest discover -s tests -v
+echo 'Return shipping is free.' > answer.txt
+python -m grounder check data/refunds.txt answer.txt
+python -m grounder compile data/refunds.txt -o policy.json
+python -m grounder verify policy.json answer.txt
+python -m unittest discover -s tests -v
 ```
 
-The tests check the example data for valid evidence references and consistent summaries. They use the standard library, so no installation or virtual environment is needed.
+The sample contradicts the policy. Each claim includes a verdict, reason, review flag and literal evidence where available. The API exposes check(reference, answer), compile_document(reference) and verify(tree, answer). Recompile when the reference changes. Load only trusted local JSON artifacts.
 
-## Project layout
+spaCy finds sentence boundaries, subjects, objects, active/passive roles and coordinated claims. Explicit templates handle scoped maximums, properties, requirements and simple implications. The verifier checks scope before values. Missing evidence yields unsupported, while ambiguous parses and conflicting evidence also request review.
 
-- [grounder/](grounder/) is the Python package for the checker.
-- [data/](data/README.md) contains the policies, sample answers and expected verdicts.
-- [tests/](tests/) contains the automated fixture checks.
-- [docs/](docs/) compares four designs. Start with [dependency parsing and explicit rules](docs/proposed_solution_1.md).
-
-## First implementation milestone
-
-Check the two refund windows in [refunds.txt](data/refunds.txt). A 30-day window applies to damaged items. The maximum for unopened items is 15 days. The checker should catch an answer that assigns 30 days to both groups, even though every number and item type appears in the policy.
-
-The initial grammar will miss some paraphrases. Use the labeled examples to identify where synonym handling or sentence splitting needs improvement.
+The tests exercise the labeled examples, passive voice, JSON round trips and conflicts. Coverage is limited to short English clauses. The transfer pattern interprets “up to 48 hours before” as a minimum lead time. Nested exceptions and paraphrases can still be missed. I would next expand held-out tests for shared modifiers and nested conditions before adding more rules.
