@@ -22,3 +22,18 @@ for case in json.loads((data / "cases.json").read_text(encoding="utf-8")):
         c["verdict"] for c in case["claims"]
     ], case["id"]
 ```
+
+## Generalization cases
+
+[general_cases.json](general_cases.json) adds nine answers to the existing policies. Keep these separate from the original 17 development cases. They cover paraphrases, changed limits, missing prices, coordinated claims and conditional permissions. For example, offering home delivery does not establish that delivery is free.
+
+The shared test checks ordered verdicts and the overall summary. Evidence lines are for manual review. On main, the fixture checks run and the behavioral test skips because the checker lives on the solution branches.
+
+To run from main against a local branch without switching branches, use the branch's Python environment and model settings. Replace solution-2 with the branch to evaluate.
+
+```sh
+tests_dir="$PWD/tests"
+snapshot=$(mktemp -d)
+git archive solution-2 grounder | tar -x -C "$snapshot"
+(cd "$snapshot" && python3 -m unittest discover -s "$tests_dir" -p test_general.py -v)
+```

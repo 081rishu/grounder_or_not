@@ -1,0 +1,122 @@
+[
+  {
+    "id": "receipt-paraphrase",
+    "reference": "refunds.txt",
+    "answer": "A receipt is required for a refund.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 3
+      }
+    ]
+  },
+  {
+    "id": "swapped-window",
+    "reference": "refunds.txt",
+    "answer": "The maximum refund window for damaged items is 15 days from purchase.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "contradicted",
+        "evidence_line": 1
+      }
+    ]
+  },
+  {
+    "id": "tracking-and-fee",
+    "reference": "refunds.txt",
+    "answer": "Refund tracking is available. The processing fee is $5.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      },
+      {
+        "verdict": "unsupported",
+        "evidence_line": null
+      }
+    ]
+  },
+  {
+    "id": "book-duration",
+    "reference": "library_loans.txt",
+    "answer": "The maximum loan period for books is 21 days from checkout.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 1
+      }
+    ]
+  },
+  {
+    "id": "delivery-price",
+    "reference": "library_loans.txt",
+    "answer": "Home delivery is free.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": 5
+      }
+    ]
+  },
+  {
+    "id": "pickup-and-delivery",
+    "reference": "library_loans.txt",
+    "answer": "Weekend pickup is not available, but home delivery is available.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 6
+      },
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      }
+    ]
+  },
+  {
+    "id": "entry-without-booking",
+    "reference": "workshop_bookings.txt",
+    "answer": "Participants can enter without a confirmed booking.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "contradicted",
+        "evidence_line": 3
+      }
+    ]
+  },
+  {
+    "id": "materials-and-lunch",
+    "reference": "workshop_bookings.txt",
+    "answer": "Materials are included in the workshop fee. Lunch is included in the workshop fee.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 7
+      },
+      {
+        "verdict": "contradicted",
+        "evidence_line": 7
+      }
+    ]
+  },
+  {
+    "id": "cancellation-choice",
+    "reference": "workshop_bookings.txt",
+    "answer": "If the organizer cancels a workshop, participants can choose a refund.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      }
+    ]
+  }
+]

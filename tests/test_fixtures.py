@@ -11,6 +11,7 @@ class FixtureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = json.loads((DATA / "cases.json").read_text(encoding="utf-8"))
+        cls.cases.extend(json.loads((DATA / "general_cases.json").read_text(encoding="utf-8")))
 
     def test_references_and_evidence(self):
         ids = [case["id"] for case in self.cases]
