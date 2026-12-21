@@ -1,41 +1,116 @@
 # Grounder
 
-Grounder checks an AI answer against a reference policy. It labels each claim supported, contradicted or unsupported and returns a reason, a review flag and any matching evidence.
+Grounder checks an AI support answer against a supplied policy, one claim at a time. It returns a verdict, an explanation and the original policy text when it finds evidence. It runs locally with Python and spaCy. No API key is required.
 
-## Quick start
+For example, a policy might allow **30 days for damaged items** and **15 days for unopened items**. An answer that promises 30 days for both uses a number that appears in the policy. Grounder checks which group the number belongs to.
 
-Use Python 3.11 or 3.12 in a virtual environment. Install spaCy and its English model once with `python -m pip install -r requirements.txt`. Checks run locally.
+## Try it
 
-Run a mixed example from the repository root.
+Use Python 3.11 or 3.12. From the repository root, install the dependencies and the English spaCy model once.
 
 ```sh
-python -c "from grounder import check; from pathlib import Path; print(check(Path('data/refunds.txt').read_text(), 'Refund tracking is available. Return shipping is free.'))"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-The policy supports refund tracking and explicitly contradicts free return shipping. The overall result is `mixed`.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`.
 
-For your own answer, save it as a UTF-8 file and run the CLI. The first command checks it directly. The other two show how to reuse a compiled policy across answers.
+Run this one-command example against the [refund policy](data/refunds.txt).
 
 ```sh
-python -m grounder check data/refunds.txt answer.txt
-python -m grounder compile data/refunds.txt -o policy.json
+python -c "from pathlib import Path; from grounder import check; import json; print(json.dumps(check(Path('data/refunds.txt').read_text(), 'Refund tracking is available. Return shipping is free. Gift wrapping is free.'), indent=2))"
+```
+
+The overall result is `mixed`. Here is how to read the three claims.
+
+| AI answer | Verdict | Evidence |
+|---|---|---|
+| Refund tracking is available. | Supported | Line 5 says “Refund tracking is available.” |
+| Return shipping is free. | Contradicted | Line 4 says “Return shipping is not free.” |
+| Gift wrapping is free. | Unsupported | The policy says nothing about gift wrapping. |
+
+A contradiction requires an explicit conflict. An unsupported claim might be true elsewhere, but the checker could not establish it from this document.
+
+## Check your own text
+
+Save your reference and answer as UTF-8 text files. The CLI prints JSON.
+
+```sh
+python -m grounder check policy.txt answer.txt
+```
+
+If the policy stays the same across many answers, compile it once and reuse the saved rules. Recompile after editing the policy. The JSON includes the full reference, so keep it private and load only trusted files.
+
+```sh
+python -m grounder compile policy.txt -o policy.json
 python -m grounder verify policy.json answer.txt
 ```
 
-Recompile when the reference changes. Load only trusted local JSON files.
+The Python API accepts strings directly.
 
-## How it works
+```python
+from grounder import check, compile_document, verify
 
-[The parser](grounder/parser.py) uses spaCy and English sentence patterns to extract claims. [The compiler](grounder/compiler.py) indexes policy rules and keeps their source spans. [The verifier](grounder/verifier.py) checks scope before comparing values. This keeps the 30-day refund window for damaged items separate from the 15-day window for unopened items.
+policy = "Return shipping is not free. Refund tracking is available."
+print(check(policy, "Return shipping is free."))
 
-An unsupported verdict can mean missing evidence or a sentence the parser could not interpret. Check `reason` and `needs_review` to tell them apart.
+rules = compile_document(policy)
+for answer in ["Refund tracking is available.", "Gift wrapping is free."]:
+    print(verify(rules, answer))
+```
 
-## Tests and limitations
+## How the checker works
 
-Run the full suite with `python -m unittest discover -s tests -v`.
+1. **Extract claims.** [The parser](grounder/parser.py) uses spaCy for sentence boundaries and grammatical roles. It splits some joined clauses, normalizes a small set of aliases such as “reimbursement” and “refund,” and recognizes patterns for maximums, requirements and negation.
+2. **Keep related facts together.** [The compiler](grounder/compiler.py) stores a rule for each policy clause, indexes subjects and predicates, and records character offsets into the original text. Conditions stay attached to the rule they qualify.
+3. **Compare like with like.** [The verifier](grounder/verifier.py) looks up the subject, checks the predicate, then compares the group, time unit and starting event before comparing values. Explicit rules determine the verdict. A matching keyword alone is insufficient.
+4. **Show the evidence.** Each claim includes a reason code, a review flag and any matching rule IDs and quotes. The quotes come directly from the reference.
 
-With `-v`, each case shows the answer, its individual claims, the labeled policy lines, and what the checker actually cited. **PASS** means the verdicts and summary matched the test labels. An invented claim correctly marked unsupported passes. Omit `-v` to show details only for failures.
+For example, the claim “The maximum refund window for unopened items is 30 days from purchase.” matches the subject and group in the second refund rule. The maximum differs, so the checker returns this claim record.
 
-The checker passes all 17 [original examples](data/cases.json) and 6 of 9 [additional examples](data/general_cases.json). The suite reports three failures. It misses a paraphrased receipt requirement, a claim permitting entry without a required booking, and one valid choice from a cancellation policy.
+```json
+{
+  "id": "C1",
+  "text": "The maximum refund window for unopened items is 30 days from purchase.",
+  "verdict": "contradicted",
+  "needs_review": false,
+  "reason": "maximum_conflict",
+  "detail": {"expected": 15, "observed": 30},
+  "evidence": [
+    {
+      "id": "R2",
+      "quote": "The maximum refund window for unopened items is 15 days from purchase."
+    }
+  ]
+}
+```
 
-I would next improve how the parser represents requirements and alternatives, then test those rules on new policies.
+**When to review a result.** An unsupported claim with `no_evidence` has no matching rule. If `needs_review` is true, inspect the source. The checker may have failed to parse the sentence, found different conditions or encountered conflicting rules.
+
+The answer summary is `supported` when every claim is supported, `mixed` when only some are supported, and `unsupported` when none are supported. A fully contradicted answer also falls into that last category. An answer with no extracted claims returns `empty`.
+
+## Tests and known limitations
+
+Run the full suite with the same environment used above.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Verbose output shows each answer, the policy lines identified in the test data, the evidence the checker actually cited and the expected and actual verdicts. A passing case means the verdicts and summary matched the labels. See [the test data](data/README.md) for the labeling conventions.
+
+| Test set | Cases passing | Coverage |
+|---|---:|---|
+| [Original examples](data/cases.json) | 17/17 | Refunds, library loans and workshop bookings |
+| [Additional answers](data/general_cases.json) | 6/9 | New wording and combinations for the same three policies |
+
+**The full suite currently exits with three failures.** These examples show where the English patterns fall short.
+
+- `receipt-paraphrase` misses the equivalence between “Customers must provide a receipt” and “A receipt is required.”
+- `entry-without-booking` misses the conflict between a required booking and permission to enter without one.
+- `cancellation-choice` misses that a choice between a refund and another session supports the refund option alone.
+
+These results measure a small set of hand-written examples. Even a sentence copied from a policy can go unrecognized if its structure falls outside the grammar. Grounder also does not judge whether the answer omitted required facts.
+
+**What I would change next.** I would represent requirements and available choices explicitly, then test them on new policies. For example, a confirmed booking is necessary for entry. That alone does not guarantee admission.
