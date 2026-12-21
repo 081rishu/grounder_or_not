@@ -1,30 +1,24 @@
-# Grounder or Not
+# Grounder or Not · grammar edition
 
-A Python project for checking which claims in an AI answer a reference policy supports. The planned checker will compile a policy into reusable rules and return a verdict and evidence for each claim.
-
-## Current status
-
-The repository contains design proposals, three fictional policies and 17 labeled answers covering 23 claims. The checker and CLI are still to be implemented.
-
-## Run the fixture tests
-
-From the repository root with Python 3.11 or newer, run
+Check English answer claims against a policy with Python 3.11+ and the standard library. Run from the repository root.
 
 ```sh
+echo 'Return shipping is free. Refund tracking is available.' | python3 -m grounder check data/refunds.txt /dev/stdin
+python3 -m grounder compile data/refunds.txt -o policy.json
+python3 -m grounder verify policy.json data/refunds.txt
 python3 -m unittest discover -s tests -v
 ```
 
-The tests check the example data for valid evidence references and consistent summaries. They use the standard library, so no installation or virtual environment is needed.
+The first command returns mixed. The first claim contradicts the policy and the second is supported. JSON includes verbatim evidence and reason codes. Invalid files exit with status 2.
 
-## Project layout
+For repeated checks in Python use `tree = grounder.compile_document(reference)` once and call `grounder.verify(tree, answer)`. The CLI validates persisted JSON by rebuilding and comparing the tree on load. Regenerate after changing policy text or aliases.
 
-- [grounder/](grounder/) is the Python package for the checker.
-- [data/](data/README.md) contains the policies, sample answers and expected verdicts.
-- [tests/](tests/) contains the automated fixture checks.
-- [docs/](docs/) compares four designs. Start with [dependency parsing and explicit rules](docs/proposed_solution_1.md).
+## Coverage
 
-## First implementation milestone
+The parser recognizes explicit maximum windows with a group and time anchor, simple properties and negation, obligations, only-if requirements, conditional choices and a limited hours-before permission pattern. It handles repeated maximum tails and independent clauses joined by “and”. Each rule keeps its original source span. Subject postings narrow the search before checking predicate, scope, polarity and values. Incompatible explicit maxima contradict. Missing evidence gives unsupported. A review flag signals incomplete parsing, scope differences or conflicting evidence.
 
-Check the two refund windows in [refunds.txt](data/refunds.txt). A 30-day window applies to damaged items. The maximum for unopened items is 15 days. The checker should catch an answer that assigns 30 days to both groups, even though every number and item type appears in the policy.
+See [the design](docs/proposed_solution_2.md) and [test data](data/README.md). Run the tests to compare ordered verdicts against all 17 cases.
 
-The initial grammar will miss some paraphrases. Use the labeled examples to identify where synonym handling or sentence splitting needs improvement.
+## Limits
+
+This is a restricted grammar. “You have a fortnight to file” is outside its vocabulary. Conditions with nested exceptions and pronoun references need review. The grammar assumes “up to 48 hours before” means at least 48 hours in advance. I would next expand unit conversion and test ambiguous deadlines against independent policies.
