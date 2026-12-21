@@ -62,6 +62,26 @@ for answer in ["Refund tracking is available.", "Gift wrapping is free."]:
 
 ## How the checker works
 
+```mermaid
+flowchart TD
+    policy[Reference policy] -->|Parse and compile| rules[Indexed rules and source spans]
+    saved[(Saved policy JSON)] -->|Load| rules
+    answer[AI answer] -->|Parse and split| claims[Individual claims]
+    claims --> parsed{Claim understood?}
+    parsed -->|Yes| compare[Compare scope, values and negation]
+    rules --> compare
+    parsed -->|No| review[Flag for review]
+    compare -->|Matching rule| supported[Supported]
+    compare -->|Explicit contradiction| contradicted[Contradicted]
+    compare -->|No evidence| unsupported[Unsupported]
+    compare -->|Unclear scope or conflicting rules| review
+    review --> unsupported
+    supported --> report[Claim verdicts, reasons and evidence]
+    contradicted --> report
+    unsupported --> report
+    report --> summary[Overall answer summary]
+```
+
 1. **Extract claims.** [The parser](grounder/parser.py) uses spaCy for sentence boundaries and grammatical roles. It splits some joined clauses, normalizes a small set of aliases such as “reimbursement” and “refund,” and recognizes patterns for maximums, requirements and negation.
 2. **Keep related facts together.** [The compiler](grounder/compiler.py) stores a rule for each policy clause, indexes subjects and predicates, and records character offsets into the original text. Conditions stay attached to the rule they qualify.
 3. **Compare like with like.** [The verifier](grounder/verifier.py) looks up the subject, checks the predicate, then compares the group, time unit and starting event before comparing values. Explicit rules determine the verdict. A matching keyword alone is insufficient.
