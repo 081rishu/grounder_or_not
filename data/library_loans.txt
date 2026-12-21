@@ -1,0 +1,6 @@
+The maximum loan period for books is 21 days from checkout.
+The maximum loan period for tablets is 7 days from checkout.
+The maximum reservation window for tablets is 3 days from notification.
+Borrowers must return tablets at the service desk.
+Home delivery is available.
+Weekend pickup is not available.

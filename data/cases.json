@@ -1,0 +1,230 @@
+[
+  {
+    "id": "refunds-1",
+    "reference": "refunds.txt",
+    "answer": "The maximum reimbursement window for damaged items is 30 days from purchase.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 1
+      }
+    ]
+  },
+  {
+    "id": "refunds-2",
+    "reference": "refunds.txt",
+    "answer": "Gift wrapping is free.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": null
+      }
+    ]
+  },
+  {
+    "id": "refunds-3",
+    "reference": "refunds.txt",
+    "answer": "The maximum reimbursement window is 30 days from purchase for damaged items and 30 days from purchase for unopened items.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 1
+      },
+      {
+        "verdict": "contradicted",
+        "evidence_line": 2
+      }
+    ]
+  },
+  {
+    "id": "refunds-4",
+    "reference": "refunds.txt",
+    "answer": "Return shipping is free.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "contradicted",
+        "evidence_line": 4
+      }
+    ]
+  },
+  {
+    "id": "refunds-5",
+    "reference": "refunds.txt",
+    "answer": "Refund tracking is available. Customers must provide a receipt. Customers must provide a photo.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      },
+      {
+        "verdict": "supported",
+        "evidence_line": 3
+      },
+      {
+        "verdict": "unsupported",
+        "evidence_line": null
+      }
+    ]
+  },
+  {
+    "id": "library_loans-1",
+    "reference": "library_loans.txt",
+    "answer": "The maximum loan period for tablets is 7 days from checkout.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 2
+      }
+    ]
+  },
+  {
+    "id": "library_loans-2",
+    "reference": "library_loans.txt",
+    "answer": "Printing is free.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": null
+      }
+    ]
+  },
+  {
+    "id": "library_loans-3",
+    "reference": "library_loans.txt",
+    "answer": "Home delivery is available and weekend pickup is available.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      },
+      {
+        "verdict": "contradicted",
+        "evidence_line": 6
+      }
+    ]
+  },
+  {
+    "id": "library_loans-4",
+    "reference": "library_loans.txt",
+    "answer": "The maximum loan period for tablets is 3 days from checkout.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "contradicted",
+        "evidence_line": 2
+      }
+    ]
+  },
+  {
+    "id": "library_loans-5",
+    "reference": "library_loans.txt",
+    "answer": "The maximum reservation window for tablets is 3 days from checkout.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": 3
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-1",
+    "reference": "workshop_bookings.txt",
+    "answer": "Online registration is free. Participants must bring photo identification.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 1
+      },
+      {
+        "verdict": "supported",
+        "evidence_line": 2
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-2",
+    "reference": "workshop_bookings.txt",
+    "answer": "Parking is available.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": null
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-3",
+    "reference": "workshop_bookings.txt",
+    "answer": "Online registration is free. Lunch is included in the workshop fee.",
+    "summary": "mixed",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 1
+      },
+      {
+        "verdict": "contradicted",
+        "evidence_line": 7
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-4",
+    "reference": "workshop_bookings.txt",
+    "answer": "A confirmed booking alone guarantees entry.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": 3
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-5",
+    "reference": "workshop_bookings.txt",
+    "answer": "If the organizer cancels a workshop, participants can choose a refund or a place in the next session.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 5
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-6",
+    "reference": "workshop_bookings.txt",
+    "answer": "The organizer guarantees a travel voucher after a cancellation.",
+    "summary": "unsupported",
+    "claims": [
+      {
+        "verdict": "unsupported",
+        "evidence_line": 6
+      }
+    ]
+  },
+  {
+    "id": "workshop_bookings-7",
+    "reference": "workshop_bookings.txt",
+    "answer": "Participants can transfer a booking 72 hours before the workshop starts.",
+    "summary": "supported",
+    "claims": [
+      {
+        "verdict": "supported",
+        "evidence_line": 4
+      }
+    ]
+  }
+]
