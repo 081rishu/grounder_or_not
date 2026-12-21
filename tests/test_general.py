@@ -1,4 +1,4 @@
-"""Shared behavioral tests for any solution exposing the grounder API."""
+"""Check generalization to additional answers for the same policies."""
 
 import json
 import unittest
@@ -9,7 +9,6 @@ import grounder
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
-@unittest.skipUnless(hasattr(grounder, "verify"), "The scaffold has no checker")
 class GeneralPolicyTests(unittest.TestCase):
     def test_general_cases(self):
         policies = {}

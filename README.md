@@ -1,18 +1,39 @@
-# Grounder — dependency parsing and policy rules
+# Grounder
 
-Use Python 3.11 or 3.12 in a virtual environment. Install once with
-`python -m pip install -r requirements.txt`. All checks then run locally.
+Grounder checks an AI answer against a reference policy. It labels each claim supported, contradicted or unsupported and returns a reason, a review flag and any matching evidence.
+
+## Quick start
+
+Use Python 3.11 or 3.12 in a virtual environment. Install spaCy and its English model once with `python -m pip install -r requirements.txt`. Checks run locally.
+
+Run a mixed example from the repository root.
 
 ```sh
-echo 'Return shipping is free.' > answer.txt
+python -c "from grounder import check; from pathlib import Path; print(check(Path('data/refunds.txt').read_text(), 'Refund tracking is available. Return shipping is free.'))"
+```
+
+The policy supports refund tracking and explicitly contradicts free return shipping. The overall result is `mixed`.
+
+For your own answer, save it as a UTF-8 file and run the CLI. The first command checks it directly. The other two show how to reuse a compiled policy across answers.
+
+```sh
 python -m grounder check data/refunds.txt answer.txt
 python -m grounder compile data/refunds.txt -o policy.json
 python -m grounder verify policy.json answer.txt
-python -m unittest discover -s tests -v
 ```
 
-The sample contradicts the policy. Each claim includes a verdict, reason, review flag and literal evidence where available. The API exposes check(reference, answer), compile_document(reference) and verify(tree, answer). Recompile when the reference changes. Load only trusted local JSON artifacts.
+Recompile when the reference changes. Load only trusted local JSON files.
 
-spaCy finds sentence boundaries, subjects, objects, active/passive roles and coordinated claims. Explicit templates handle scoped maximums, properties, requirements and simple implications. The verifier checks scope before values. Missing evidence yields unsupported, while ambiguous parses and conflicting evidence also request review.
+## How it works
 
-The tests exercise the labeled examples, passive voice, JSON round trips and conflicts. Coverage is limited to short English clauses. The transfer pattern interprets “up to 48 hours before” as a minimum lead time. Nested exceptions and paraphrases can still be missed. I would next expand held-out tests for shared modifiers and nested conditions before adding more rules.
+[The parser](grounder/parser.py) uses spaCy and English sentence patterns to extract claims. [The compiler](grounder/compiler.py) indexes policy rules and keeps their source spans. [The verifier](grounder/verifier.py) checks scope before comparing values. This keeps the 30-day refund window for damaged items separate from the 15-day window for unopened items.
+
+An unsupported verdict can mean missing evidence or a sentence the parser could not interpret. Check `reason` and `needs_review` to tell them apart.
+
+## Tests and limitations
+
+Run the full suite with `python -m unittest discover -s tests -v`.
+
+The checker passes all 17 [original examples](data/cases.json) and 6 of 9 [additional examples](data/general_cases.json). The suite reports three failures. It misses a paraphrased receipt requirement, a claim permitting entry without a required booking, and one valid choice from a cancellation policy.
+
+I would next improve how the parser represents requirements and alternatives, then test those rules on new policies.

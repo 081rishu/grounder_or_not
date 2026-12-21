@@ -1,4 +1,4 @@
-"""Validate the example data independently of the future checker."""
+"""Validate the example data independently of the checker."""
 
 import json
 import unittest
