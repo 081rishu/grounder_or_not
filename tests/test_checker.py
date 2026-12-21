@@ -3,21 +3,18 @@ import unittest
 from pathlib import Path
 from grounder import check, compile_document, verify
 
+from tests.case_report import check_cases
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 class CheckerTests(unittest.TestCase):
     def test_examples(self):
-        for case in json.loads((DATA / "cases.json").read_text()):
-            with self.subTest(case=case["id"]):
-                reference = (DATA / case["reference"]).read_text()
-                result = check(reference, case["answer"])
-                self.assertEqual([c["verdict"] for c in result["claims"]],
-                                 [c["verdict"] for c in case["claims"]], result)
-                self.assertEqual(result["summary"], case["summary"])
-                for item in result["claims"]:
-                    for evidence in item["evidence"]:
-                        self.assertIn(evidence["quote"], reference)
+        def run(case):
+            reference = (DATA / case["reference"]).read_text(encoding="utf-8")
+            return reference, check(reference, case["answer"])
+
+        check_cases(self, json.loads((DATA / "cases.json").read_text(encoding="utf-8")), run)
 
     def test_roundtrip_and_conflicts(self):
         text = "The maximum leave allowance for employees is 20 days from hiring."

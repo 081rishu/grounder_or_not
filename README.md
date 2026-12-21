@@ -34,6 +34,8 @@ An unsupported verdict can mean missing evidence or a sentence the parser could 
 
 Run the full suite with `python -m unittest discover -s tests -v`.
 
+With `-v`, each case shows the answer, its individual claims, the labeled policy lines, and what the checker actually cited. **PASS** means the verdicts and summary matched the test labels. An invented claim correctly marked unsupported passes. Omit `-v` to show details only for failures.
+
 The checker passes all 17 [original examples](data/cases.json) and 6 of 9 [additional examples](data/general_cases.json). The suite reports three failures. It misses a paraphrased receipt requirement, a claim permitting entry without a required booking, and one valid choice from a cancellation policy.
 
 I would next improve how the parser represents requirements and alternatives, then test those rules on new policies.
