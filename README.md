@@ -1,30 +1,24 @@
-# Grounder or Not
+# Grounder 3 — semantic retrieval and explicit rules
 
-A Python project for checking which claims in an AI answer a reference policy supports. The planned checker will compile a policy into reusable rules and return a verdict and evidence for each claim.
-
-## Current status
-
-The repository contains design proposals, three fictional policies and 17 labeled answers covering 23 claims. The checker and CLI are still to be implemented.
-
-## Run the fixture tests
-
-From the repository root with Python 3.11 or newer, run
+Use Python 3.12. Install the dependencies once and download the MiniLM encoder into the ignored environment. Checks run locally.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+export GROUNDER_MODEL="$PWD/.venv/mini"
+hf download sentence-transformers/all-MiniLM-L6-v2 --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --local-dir "$GROUNDER_MODEL" --include '*.json' '*.txt' 'model.safetensors'
+echo 'Return shipping is free.' > /tmp/grounder-answer.txt
+python -m grounder check data/refunds.txt /tmp/grounder-answer.txt
+python -m grounder compile data/refunds.txt -o policy.json
+python -m grounder verify policy.json /tmp/grounder-answer.txt
+python -m unittest discover -s tests -v
 ```
 
-The tests check the example data for valid evidence references and consistent summaries. They use the standard library, so no installation or virtual environment is needed.
+Alternatively call `grounder.check(reference_text, answer_text)`. Keep GROUNDER_MODEL set in each shell. The JSON artifact records a digest of the actual model files and includes the full policy. Regenerate it after changing the model or document.
 
-## Project layout
+spaCy segments English text and identifies simple subject, verb and object roles. Patterns extract maximums, properties and obligations. Each rule retains its group and evidence span. The top three embedding neighbors supplement exact lookup. Only compatible structured fields can establish support or contradiction. Unknown constructions go to review. The example above contradicts the fourth refund rule.
 
-- [grounder/](grounder/) is the Python package for the checker.
-- [data/](data/README.md) contains the policies, sample answers and expected verdicts.
-- [tests/](tests/) contains the automated fixture checks.
-- [docs/](docs/) compares four designs. Start with [dependency parsing and explicit rules](docs/proposed_solution_1.md).
+The tests use the real models plus a controlled vector ranking. Nested exceptions and mixed time units still need more grammar rules. I would next extend temporal comparisons and evaluate retrieval on a larger paraphrase set.
 
-## First implementation milestone
-
-Check the two refund windows in [refunds.txt](data/refunds.txt). A 30-day window applies to damaged items. The maximum for unopened items is 15 days. The checker should catch an answer that assigns 30 days to both groups, even though every number and item type appears in the policy.
-
-The initial grammar will miss some paraphrases. Use the labeled examples to identify where synonym handling or sentence splitting needs improvement.
+In a single retrieval smoke test with four distractors (parking, coffee, music and travel), “Can I get my money back?” ranked “Customers can request a refund” first. The exact subject and predicate lookup returned no candidates for the unresolved question. This measures retrieval only.
